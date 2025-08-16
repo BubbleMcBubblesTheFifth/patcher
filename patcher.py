@@ -4,12 +4,16 @@ import os
 import subprocess
 import shutil
 from termcolor import colored
+from dotenv import load_dotenv
 
-TEMP_PATH = "/tmp/"
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), '.env'))  # <-- Add this line
+
+TEMP_PATH = os.getenv("TEMP_PATH", "/tmp/")
 TEMP_APK_FILE = os.path.join(TEMP_PATH, "temp.apk")
-KEYSTORE = "/home/bubbles/Documents/android_lab/research.keystore"
-keystore_password = "Pa$$w0rd"
-APKTOOL_JAR = "/opt/apktool.jar" 
+KEYSTORE = os.getenv("KEYSTORE")
+KS_PASS = os.getenv("KEYSTORE_PASSWORD")
+APKTOOL_JAR = os.getenv("APKTOOL_JAR")
+
 
 def parse_input():
     parser = argparse.ArgumentParser(description="Parse input arguments for the patcher script.")
@@ -122,7 +126,7 @@ def signApk(apk_file):
         [
             "apksigner", "sign",
             "--ks", KEYSTORE,
-            "--ks-pass", f"pass:{keystore_password}",
+            "--ks-pass", f"pass:{KS_PASS}",
             apk_file
         ],
         stdout=subprocess.PIPE,
